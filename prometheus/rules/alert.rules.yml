@@ -1,0 +1,40 @@
+groups:
+  - name: node_exporter_alerts
+    interval: 1m
+    rules:
+
+      - alert: HighCPUUsage
+        expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Высокая нагрузка на CPU ({{ $labels.instance }})"
+          description: "CPU usage = {{ $value | printf \"%.1f\" }}% (порог: 85%) на {{ $labels.instance }} уже более 5 минут."
+
+      - alert: HighLoadAverage
+        expr: node_load1 > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Высокий Load Average ({{ $labels.instance }})"
+          description: "Load Average (1m) = {{ $value | printf \"%.2f\" }} на {{ $labels.instance }}."
+
+      - alert: LowFreeMemory
+        expr: (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100 < 10
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Мало свободной памяти ({{ $labels.instance }})"
+          description: "Свободно {{ $value | printf \"%.1f\" }}% RAM на {{ $labels.instance }}. Порог: 10%."
+
+      - alert: LowDiskSpace
+        expr: (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs"}) * 100 < 15
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Мало места на диске ({{ $labels.instance }})"
+          description: "Свободно {{ $value | printf \"%.1f\" }}% на {{ $labels.mountpoint }} ({{ $labels.instance }}). Порог: 15%."

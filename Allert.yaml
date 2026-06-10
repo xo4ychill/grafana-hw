@@ -1,0 +1,372 @@
+apiVersion: 1
+groups:
+    - orgId: 1
+      name: Allert
+      folder: Allert
+      interval: 1m
+      rules:
+        - uid: cfop7iprrmiv4c
+          title: High CPU Usage
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 1800
+                to: 0
+              datasourceUid: bfoj1gaoumnswa
+              model:
+                datasource:
+                    type: prometheus
+                    uid: bfoj1gaoumnswa
+                editorMode: builder
+                exemplar: true
+                expr: "100 - (\r\navg by(instance)(\r\nrate(node_cpu_seconds_total{mode=\"idle\"}[5m])\r\n) * 100\r\n) > 85"
+                instant: false
+                interval: ""
+                intervalMs: 15000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: true
+                refId: A
+            - refId: B
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params: []
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params: []
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: B
+                type: reduce
+            - refId: C
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 85
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          dashboardUid: adbvw7d
+          panelId: 1
+          noDataState: NoData
+          execErrState: Error
+          for: 1m
+          keepFiringFor: 5m
+          annotations:
+            __dashboardUid__: adbvw7d
+            __panelId__: "1"
+            summary: Высокая нагрузка на CPU ({{ $labels.instance }})
+          labels:
+            severity: warning
+          isPaused: false
+          notification_settings:
+            receiver: Alertmanager
+        - uid: ffop7mmwp375sa
+          title: High Load Average
+          condition: E
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 1800
+                to: 0
+              datasourceUid: bfoj1gaoumnswa
+              model:
+                datasource:
+                    type: prometheus
+                    uid: bfoj1gaoumnswa
+                editorMode: code
+                expr: node_load1 > 2
+                instant: true
+                interval: ""
+                intervalMs: 15000
+                legendFormat: '{{LA1}}'
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: B
+              relativeTimeRange:
+                from: 1800
+                to: 0
+              datasourceUid: bfoj1gaoumnswa
+              model:
+                datasource:
+                    type: prometheus
+                    uid: bfoj1gaoumnswa
+                editorMode: code
+                expr: node_load5
+                instant: false
+                interval: ""
+                intervalMs: 15000
+                legendFormat: '{{LA5}}'
+                maxDataPoints: 43200
+                range: true
+                refId: B
+            - refId: C
+              relativeTimeRange:
+                from: 1800
+                to: 0
+              datasourceUid: bfoj1gaoumnswa
+              model:
+                datasource:
+                    type: prometheus
+                    uid: bfoj1gaoumnswa
+                editorMode: code
+                expr: node_load15
+                instant: false
+                interval: ""
+                intervalMs: 15000
+                legendFormat: '{{LA15}}'
+                maxDataPoints: 43200
+                range: true
+                refId: C
+            - refId: D
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params: []
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params: []
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: C
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: D
+                type: reduce
+            - refId: E
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 2
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - E
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: D
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: E
+                type: threshold
+          dashboardUid: adbvw7d
+          panelId: 2
+          noDataState: NoData
+          execErrState: Error
+          for: 1m
+          keepFiringFor: 5m
+          annotations:
+            __dashboardUid__: adbvw7d
+            __panelId__: "2"
+            summary: Высокий Load Average ({{ $labels.instance }})
+          labels:
+            severity: warning
+          isPaused: false
+          notification_settings:
+            receiver: Alertmanager
+        - uid: ffop8vf39csg0f
+          title: Low Free Memory
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 1800
+                to: 0
+              datasourceUid: bfoj1gaoumnswa
+              model:
+                datasource:
+                    type: prometheus
+                    uid: bfoj1gaoumnswa
+                editorMode: code
+                exemplar: false
+                expr: (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100 < 10
+                instant: false
+                interval: ""
+                intervalMs: 15000
+                legendFormat: '{{label_name}}'
+                maxDataPoints: 43200
+                range: true
+                refId: A
+            - refId: B
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params: []
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params: []
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: B
+                type: reduce
+            - refId: C
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 10
+                        type: lt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          dashboardUid: adbvw7d
+          panelId: 3
+          noDataState: NoData
+          execErrState: Error
+          for: 1m
+          keepFiringFor: 5m
+          annotations:
+            __dashboardUid__: adbvw7d
+            __panelId__: "3"
+            summary: Мало свободной памяти ({{ $labels.instance }})
+          labels:
+            severity: critical
+          isPaused: false
+          notification_settings:
+            receiver: Alertmanager
+        - uid: efop90hew1pmof
+          title: Low Disk Space
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 1800
+                to: 0
+              datasourceUid: bfoj1gaoumnswa
+              model:
+                datasource:
+                    type: prometheus
+                    uid: bfoj1gaoumnswa
+                editorMode: builder
+                expr: "(node_filesystem_avail_bytes{fstype!~\"tmpfs|overlay|squashfs\"}\r\n  / node_filesystem_size_bytes{fstype!~\"tmpfs|overlay|squashfs\"}) * 100 < 15"
+                instant: true
+                interval: ""
+                intervalMs: 15000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 15
+                        type: lt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          dashboardUid: adbvw7d
+          panelId: 4
+          noDataState: NoData
+          execErrState: Error
+          for: 5m
+          keepFiringFor: 10m
+          annotations:
+            __dashboardUid__: adbvw7d
+            __panelId__: "4"
+            summary: Мало места на диске ({{ $labels.instance }})
+          labels:
+            severity: critical
+          isPaused: false
+          notification_settings:
+            receiver: Alertmanager

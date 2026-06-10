@@ -1,0 +1,82 @@
+global:
+  # Время ожидания перед повторной отправкой алерта, если он не был подтверждён
+  resolve_timeout: 5m
+  # Настройки SMTP для email-уведомлений (заполните своими данными)
+  smtp_smarthost: 'smtp.gmail.com:587'
+  smtp_from: 'alertmanager@example.com'
+  smtp_auth_username: 'alertmanager@example.com'
+  smtp_auth_password: 'your_app_password'
+  smtp_require_tls: true
+
+# Шаблоны уведомлений
+templates:
+  - '/etc/alertmanager/templates/*.tmpl'
+
+# Корневой маршрут — все алерты попадают сюда
+route:
+  # Ждём 30 секунд, группируя алерты по этим меткам вместе
+  group_by: ['alertname', 'instance', 'severity']
+  group_wait: 30s
+  # Интервал повторной отправки для новых алертов в той же группе
+  group_interval: 5m
+  # Повторять уведомление каждые 4 часа, если алерт не разрешился
+  repeat_interval: 4h
+  # Получатель по умолчанию
+  receiver: 'telegram-notifications'
+
+  # Дочерние маршруты — переопределяют поведение для конкретных алертов
+  routes:
+    # Критические алерты — отправлять немедленно, повторять чаще
+    - match:
+        severity: critical
+      receiver: 'telegram-notifications'
+      group_wait: 10s
+      repeat_interval: 1h
+
+    # Warning-алерты — стандартное поведение
+    - match:
+        severity: warning
+      receiver: 'telegram-notifications'
+      repeat_interval: 4h
+
+# Заглушение алертов (inhibition):
+# если одновременно критический и warning для того же instance — глушим warning
+inhibit_rules:
+  - source_match:
+      severity: 'critical'
+    target_match:
+      severity: 'warning'
+    equal: ['alertname', 'instance']
+
+# Получатели уведомлений
+receivers:
+  - name: 'telegram-notifications'
+    telegram_configs:
+      - bot_token: 'ВАШ_TELEGRAM_BOT_TOKEN'
+        chat_id: ВАШ_CHAT_ID          # числовой ID чата/группы
+        parse_mode: 'HTML'
+        message: |
+          {{ range .Alerts }}
+          <b>{{ if eq .Status "firing" }}🔴 ALERT{{ else }}✅ RESOLVED{{ end }}: {{ .Labels.alertname }}</b>
+          <b>Severity:</b> {{ .Labels.severity }}
+          <b>Instance:</b> {{ .Labels.instance }}
+          <b>Summary:</b> {{ .Annotations.summary }}
+          <b>Description:</b> {{ .Annotations.description }}
+          <b>Started:</b> {{ .StartsAt.Format "2006-01-02 15:04:05" }}
+          {{ end }}
+
+  # Резервный получатель — email
+  - name: 'email-notifications'
+    email_configs:
+      - to: 'admin@example.com'
+        send_resolved: true
+        headers:
+          Subject: '[{{ .Status | toUpper }}] {{ .GroupLabels.alertname }} on {{ .GroupLabels.instance }}'
+        html: |
+          {{ range .Alerts }}
+          <h3>{{ .Labels.alertname }} — {{ .Status }}</h3>
+          <p><b>Severity:</b> {{ .Labels.severity }}<br>
+          <b>Instance:</b> {{ .Labels.instance }}<br>
+          <b>Summary:</b> {{ .Annotations.summary }}<br>
+          <b>Description:</b> {{ .Annotations.description }}</p>
+          {{ end }}
