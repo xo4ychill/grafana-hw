@@ -30,10 +30,14 @@
 ## Структура проекта
 
 ```
-grafana-monitoring/
+grafana-hw/
 ├── docker-compose.yml
 ├── prometheus/
-│   └── prometheus.yml
+│   ├── prometheus.yml
+│   └── rules/
+│       └── alert.rules.yml
+└── alertmanager/
+    └── alertmanager.yml
 ```
 ---
 
